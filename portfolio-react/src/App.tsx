@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { PurrfolioHero } from './components/PurrfolioHero';
 import { NotFoundPage } from './components/NotFoundPage';
 import { EditorialIdleGame } from './components/EditorialIdleGame';
@@ -9,11 +9,16 @@ import { ContactPage } from './components/ContactPage';
 import { AboutPage } from './components/AboutPage';
 import { BlogsPage } from './components/BlogsPage';
 import { ROUTES } from './routes';
+import { useReveal } from './useReveal';
+import './motion.css';
 
-export default function App() {
+function AnimatedRoutes() {
+  const location = useLocation();
+  useReveal(location.pathname);
+
   return (
-    <BrowserRouter>
-      <Routes>
+    <div key={location.pathname} className="route-stage">
+      <Routes location={location}>
         <Route path={ROUTES.root} element={<PurrfolioHero />} />
         <Route path={ROUTES.editorial} element={<EditorialIdleGame />} />
         <Route path={ROUTES.workBoss} element={<ExperiencePage />} />
@@ -23,6 +28,14 @@ export default function App() {
         <Route path={ROUTES.blogs} element={<BlogsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AnimatedRoutes />
     </BrowserRouter>
   );
 }

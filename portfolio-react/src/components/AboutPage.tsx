@@ -51,19 +51,19 @@ export function AboutPage() {
         </div>
 
         <div className="about-page-facts">
-          <div className="about-page-fact">
+          <div className="about-page-fact reveal">
             <span className="about-page-fact-label">Based in</span>
             <span className="about-page-fact-value">Pluto (and Earth, and India)</span>
           </div>
-          <div className="about-page-fact">
+          <div className="about-page-fact reveal">
             <span className="about-page-fact-label">Currently into</span>
             <span className="about-page-fact-value">Open source, iOS, design</span>
           </div>
-          <div className="about-page-fact">
+          <div className="about-page-fact reveal">
             <span className="about-page-fact-label">Happiest when</span>
             <span className="about-page-fact-value">Building things that hold up for real people</span>
           </div>
-          <div className="about-page-fact">
+          <div className="about-page-fact reveal">
             <span className="about-page-fact-label">Also</span>
             <span className="about-page-fact-value">Cat person, obviously</span>
           </div>

@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../routes';
 import './PurrfolioHero.css';
 
@@ -10,6 +10,16 @@ export function PurrfolioHero() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [pupilOffset, setPupilOffset] = useState({ x: 0, y: 0 });
   const [scleraScale, setScleraScale] = useState(1);
+  const [leaving, setLeaving] = useState(false);
+  const navigate = useNavigate();
+
+  const enter = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (leaving) return;
+    setLeaving(true);
+    setScleraScale(0.1);
+    setTimeout(() => navigate(ROUTES.editorial), 650);
+  };
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
     const container = containerRef.current;
@@ -25,7 +35,7 @@ export function PurrfolioHero() {
 
   const blink = useCallback(() => {
     setScleraScale(0.1);
-    setTimeout(() => setScleraScale(1), 150);
+    setTimeout(() => setScleraScale((s) => (s === 0.1 ? 1 : s)), 150);
   }, []);
 
   useEffect(() => {
@@ -54,7 +64,7 @@ export function PurrfolioHero() {
   };
 
   return (
-    <div className="purrfolio-hero">
+    <div className={`purrfolio-hero${leaving ? ' is-leaving' : ''}`}>
       <div className="logo-container" ref={containerRef}>
         <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-label="Anannya Purrfolio">
           <defs>
@@ -93,42 +103,42 @@ export function PurrfolioHero() {
           </g>
 
           <g transform="translate(25, 200)">
-            <g className="letter-group">
+            <g className="letter-group" style={{ '--i': 0 } as React.CSSProperties}>
               <path
                 className="letter-base"
                 d="M0,80 L25,0 L50,80 L38,80 L32,60 L18,60 L12,80 Z M25,15 L21,50 L29,50 Z"
               />
               <path className="stripe" d="M10,20 L25,25 L15,40 Z" />
             </g>
-            <g className="letter-group" transform="translate(60, 0)">
+            <g className="letter-group" transform="translate(60, 0)" style={{ '--i': 1 } as React.CSSProperties}>
               <path
                 className="letter-base"
                 d="M0,0 L12,0 L35,55 L35,0 L47,0 L47,80 L35,80 L12,25 L12,80 L0,80 Z"
               />
               <path className="stripe" d="M0,10 L15,15 L0,30 Z" />
             </g>
-            <g className="letter-group" transform="translate(120, 0)">
+            <g className="letter-group" transform="translate(120, 0)" style={{ '--i': 2 } as React.CSSProperties}>
               <path
                 className="letter-base"
                 d="M0,80 L25,0 L50,80 L38,80 L32,60 L18,60 L12,80 Z M25,15 L21,50 L29,50 Z"
               />
               <path className="stripe" d="M35,20 L25,25 L40,40 Z" />
             </g>
-            <g className="letter-group" transform="translate(180, 0)">
+            <g className="letter-group" transform="translate(180, 0)" style={{ '--i': 3 } as React.CSSProperties}>
               <path
                 className="letter-base"
                 d="M0,0 L12,0 L35,55 L35,0 L47,0 L47,80 L35,80 L12,25 L12,80 L0,80 Z"
               />
               <path className="stripe" d="M47,50 L32,55 L47,70 Z" />
             </g>
-            <g className="letter-group" transform="translate(240, 0)">
+            <g className="letter-group" transform="translate(240, 0)" style={{ '--i': 4 } as React.CSSProperties}>
               <path
                 className="letter-base"
                 d="M0,0 L15,0 L25,35 L35,0 L50,0 L32,45 L32,80 L18,80 L18,45 Z"
               />
               <path className="stripe" d="M0,10 L15,15 L5,30 Z" />
             </g>
-            <g className="letter-group" transform="translate(300, 0)">
+            <g className="letter-group" transform="translate(300, 0)" style={{ '--i': 5 } as React.CSSProperties}>
               <path
                 className="letter-base"
                 d="M0,80 L25,0 L50,80 L38,80 L32,60 L18,60 L12,80 Z M25,15 L21,50 L29,50 Z"
@@ -142,9 +152,9 @@ export function PurrfolioHero() {
           </text>
         </svg>
       </div>
-      <Link to={ROUTES.editorial} className="enter-link">
+      <a href={ROUTES.editorial} className="enter-link" onClick={enter}>
         Enter
-      </Link>
+      </a>
     </div>
   );
 }

@@ -25,7 +25,7 @@
   position: absolute;
   border-radius: 50%;
   background: #bbbbbb;
-  opacity: 0.22;
+  opacity: 0.1;
   animation-name: exp-dot-drift;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -126,7 +126,7 @@
 
 .exp-cat-shell {
   position: relative;
-  margin: 32px auto 36px;
+  margin: 52px auto 36px; /* room for the cat's speech bubble */
   min-height: 280px;
   display: flex;
   flex-direction: column;
@@ -351,7 +351,7 @@
   }
 
   .exp-cat-shell {
-    margin: 20px auto 24px;
+    margin: 40px auto 24px; /* room for the cat's speech bubble */
     min-height: 0;
   }
 
@@ -374,4 +374,218 @@
   .exp-timeline {
     gap: 12px;
   }
+}
+
+/* ── Interactive bits ── */
+
+/* Cat button + speech bubble */
+.exp-cat-shell {
+  position: relative;
+}
+
+.exp-cat-button {
+  font: inherit;
+  cursor: pointer;
+  transition: scale 0.3s var(--ease-spring);
+}
+
+.exp-cat-button:hover {
+  scale: 1.03;
+}
+
+.exp-cat-button:active {
+  scale: 0.97;
+}
+
+.exp-cat-button:focus-visible {
+  outline: 2px solid var(--c-accent-orange);
+  outline-offset: 6px;
+}
+
+.exp-hero-img.is-bouncing {
+  animation: exp-cat-bounce 0.6s var(--ease-spring) !important;
+}
+
+@keyframes exp-cat-bounce {
+  0%   { translate: 0 0; scale: 1 1; }
+  30%  { translate: 0 -14px; scale: 0.96 1.05; }
+  60%  { translate: 0 0; scale: 1.05 0.95; }
+  100% { translate: 0 0; scale: 1 1; }
+}
+
+.exp-bubble {
+  position: absolute;
+  bottom: calc(100% - 10px);
+  left: 50%;
+  z-index: 5;
+  max-width: 240px;
+  padding: 10px 14px;
+  background: var(--c-text);
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.4;
+  border-radius: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 8px;
+  scale: 0.9;
+  transition: opacity 0.25s ease, translate 0.35s var(--ease-spring), scale 0.35s var(--ease-spring);
+}
+
+.exp-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  border: 7px solid transparent;
+  border-top-color: var(--c-text);
+}
+
+.exp-bubble.is-visible {
+  opacity: 1;
+  translate: -50% 0;
+  scale: 1;
+}
+
+.exp-cat-hint {
+  margin: 10px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--c-text-light);
+  opacity: 0.8;
+}
+
+/* Timeline rail that fills as you scroll */
+.exp-timeline {
+  position: relative;
+  padding-left: 30px;
+  --progress: 0;
+}
+
+.exp-timeline::before,
+.exp-timeline::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--c-line);
+}
+
+.exp-timeline::after {
+  background: var(--c-accent-orange);
+  transform-origin: top;
+  transform: scaleY(var(--progress));
+}
+
+.exp-exp-card {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.2s ease-out, box-shadow 0.25s ease;
+}
+
+.exp-exp-card:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+
+.exp-exp-card::before {
+  content: '';
+  position: absolute;
+  left: -28px;
+  top: 24px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--c-line-dark);
+  z-index: 1;
+  transition: background-color 0.4s ease, border-color 0.4s ease, scale 0.4s var(--ease-spring);
+}
+
+.exp-exp-card.is-visible::before {
+  background: var(--c-accent-orange);
+  border-color: var(--c-accent-orange);
+  scale: 1.15;
+}
+
+/* Collapsible extra bullets */
+.exp-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s var(--ease-out);
+}
+
+.exp-more.is-open {
+  grid-template-rows: 1fr;
+}
+
+.exp-more-inner {
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.exp-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  font: 600 11px var(--f-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-accent-orange);
+  cursor: pointer;
+}
+
+.exp-more-chevron {
+  display: inline-block;
+  transition: rotate 0.35s var(--ease-out);
+}
+
+.exp-more-toggle[aria-expanded='true'] .exp-more-chevron {
+  rotate: 180deg;
+}
+
+.exp-more-toggle:focus-visible {
+  outline: 2px solid var(--c-accent-orange);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (max-width: 600px) {
+  .exp-timeline {
+    padding-left: 22px;
+  }
+  .exp-timeline::before,
+  .exp-timeline::after {
+    left: 4px;
+  }
+  .exp-exp-card::before {
+    left: -24px;
+  }
+  .exp-bubble {
+    white-space: normal;
+    width: max-content;
+    max-width: 220px;
+  }
+}
+
+/* Expanded bullets continue the first list without a double gap */
+.exp-exp-bullets:has(+ .exp-more) {
+  margin-bottom: 0;
+}
+
+.exp-more-inner {
+  margin: 0;
+  padding-top: 6px;
+}
+
+.exp-more-toggle {
+  margin-top: 10px;
 }

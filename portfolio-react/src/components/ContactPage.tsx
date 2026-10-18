@@ -20,46 +20,16 @@ const CONTACT_LINKS = [
   {
     label: 'Twitter / X',
     value: '@anannyashree_',
-    href: 'https://twitter.com/anannyashree_',
+    href: 'https://x.com/anannyashree_',
     description: 'Thoughts, updates, and the occasional cat post.',
   },
   {
     label: 'Website',
-    value: 'shree-ochre.vercel.app',
-    href: 'https://shree-ochre.vercel.app/',
+    value: 'anannyashree.vercel.app',
+    href: 'https://anannyashree.vercel.app/',
     description: 'You\'re already here — but here\'s the link anyway.',
   },
 ];
-
-function FloatingDots() {
-  const dots = Array.from({ length: 18 }, (_, i) => ({
-    id: i,
-    left: `${(i * 19 + 11) % 94}%`,
-    top: `${(i * 27 + 8) % 80}%`,
-    delay: `${(i * 0.4) % 3.8}s`,
-    duration: `${2.6 + (i % 4) * 0.5}s`,
-    size: 8 + (i % 3) * 5,
-  }));
-
-  return (
-    <div className="contact-page-dots" aria-hidden>
-      {dots.map((d) => (
-        <span
-          key={d.id}
-          className="contact-page-dot"
-          style={{
-            left: d.left,
-            top: d.top,
-            animationDelay: d.delay,
-            animationDuration: d.duration,
-            width: d.size,
-            height: d.size,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
 
 export function ContactPage() {
   document.title = 'Get in Touch — Anannya';
@@ -67,7 +37,6 @@ export function ContactPage() {
     <div className="editorial-idle-root contact-page">
       <div className="editorial-bg-hex-grid" />
       <div className="editorial-bg-blur" />
-      <FloatingDots />
 
       <header className="contact-page-top">
         <Link to={ROUTES.editorial} className="contact-page-back">
@@ -101,10 +70,18 @@ export function ContactPage() {
               href={link.href}
               target={link.href.startsWith('mailto') ? undefined : '_blank'}
               rel="noopener noreferrer"
-              className="contact-page-card"
+              className="contact-page-card reveal"
             >
               <div className="contact-page-card-label">{link.label}</div>
-              <div className="contact-page-card-value">{link.value}</div>
+              <div className="contact-page-card-value">
+                {/* Wrap only after the "@" so the email never splits mid-domain */}
+                {link.value.split('@').map((part, i) => (
+                  <React.Fragment key={i}>
+                    {i > 0 && <>@<wbr /></>}
+                    {part}
+                  </React.Fragment>
+                ))}
+              </div>
               <div className="contact-page-card-desc">{link.description}</div>
             </a>
           ))}

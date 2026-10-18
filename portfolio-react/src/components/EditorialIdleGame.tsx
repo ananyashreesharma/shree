@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../routes';
 import catTiles from '../assets/cat_tiles.png';
@@ -97,7 +97,30 @@ function WalkingCat() {
 
 type PopupKind = 'about' | 'construction' | null;
 
+/** Makes a clickable div behave like a button for keyboard and screen-reader users */
+function pressable(onActivate: () => void, label: string) {
+  return {
+    role: 'button',
+    tabIndex: 0,
+    'aria-label': label,
+    onClick: onActivate,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onActivate();
+      }
+    },
+  };
+}
+
 function Popup({ kind, onClose }: { kind: PopupKind; onClose: () => void }) {
+  useEffect(() => {
+    if (!kind) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [kind, onClose]);
+
   if (!kind) return null;
   return (
     <div className="hub-popup-backdrop" onClick={onClose}>
@@ -140,9 +163,30 @@ export function EditorialIdleGame() {
   document.title = 'Anannya — Portfolio';
   const navigate = useNavigate();
   const [popup, setPopup] = useState<PopupKind>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const closePopup = useCallback(() => setPopup(null), []);
+
+  // Cursor parallax: expose normalized pointer position (-1..1) as CSS vars
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || window.matchMedia('(pointer: coarse)').matches) return;
+    let frame = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        root.style.setProperty('--px', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+        root.style.setProperty('--py', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+      });
+    };
+    window.addEventListener('pointermove', onMove);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pointermove', onMove);
+    };
+  }, []);
 
   return (
-    <div className="editorial-idle-root">
+    <div className="editorial-idle-root" ref={rootRef}>
       <div className="editorial-bg-hex-grid" />
       <div className="editorial-bg-blur" />
 
@@ -154,12 +198,12 @@ export function EditorialIdleGame() {
 
       <WalkingCat />
 
-      <Popup kind={popup} onClose={() => setPopup(null)} />
+      <Popup kind={popup} onClose={closePopup} />
 
       <div className="editorial-app-container">
         <main className="editorial-stage">
           {/* Node 2 — Experience */}
-          <div className="editorial-node editorial-node-2" onClick={() => navigate(ROUTES.workBoss)}>
+          <div className="editorial-node editorial-node-2" {...pressable(() => navigate(ROUTES.workBoss), 'Experience')}>
             <svg className="editorial-svg-text-ring" viewBox="0 0 100 100" aria-hidden>
               <defs>
                 <path id="editorial-curve-2" d="M 50, 50 m -40, 0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" fill="transparent" />
@@ -177,7 +221,7 @@ export function EditorialIdleGame() {
           </div>
 
           {/* Node 3 — Get in Touch */}
-          <div className="editorial-node editorial-node-3" onClick={() => navigate(ROUTES.contact)}>
+          <div className="editorial-node editorial-node-3" {...pressable(() => navigate(ROUTES.contact), 'Get in Touch')}>
             <svg className="editorial-svg-text-ring" viewBox="0 0 100 100" aria-hidden>
               <defs>
                 <path id="editorial-curve-3" d="M 50, 50 m -40, 0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" fill="transparent" />
@@ -195,7 +239,7 @@ export function EditorialIdleGame() {
           </div>
 
           {/* Node 4 — center card → about popup */}
-          <div className="editorial-node editorial-node-4" onClick={() => setPopup('about')}>
+          <div className="editorial-node editorial-node-4" {...pressable(() => setPopup('about'), 'About Anannya')}>
             <div className="editorial-center-content">
               <div className="editorial-brand-title editorial-brand-title-compact">
                 hey it&apos;s me Anannya
@@ -205,7 +249,7 @@ export function EditorialIdleGame() {
           </div>
 
           {/* Node 5 — Indie Projects → under construction */}
-          <div className="editorial-node editorial-node-5" onClick={() => setPopup('construction')}>
+          <div className="editorial-node editorial-node-5" {...pressable(() => navigate(ROUTES.projectsBoss), 'Indie Projects')}>
             <svg className="editorial-svg-text-ring" viewBox="0 0 100 100" aria-hidden>
               <defs>
                 <path id="editorial-curve-5" d="M 50, 50 m -40, 0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" fill="transparent" />
@@ -223,7 +267,7 @@ export function EditorialIdleGame() {
           </div>
 
           {/* Node 6 — Blogs */}
-          <div className="editorial-node editorial-node-6" onClick={() => navigate(ROUTES.blogs)}>
+          <div className="editorial-node editorial-node-6" {...pressable(() => navigate(ROUTES.blogs), 'Blogs')}>
             <svg className="editorial-svg-text-ring" viewBox="0 0 100 100" aria-hidden>
               <defs>
                 <path id="editorial-curve-6" d="M 50, 50 m -40, 0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" fill="transparent" />

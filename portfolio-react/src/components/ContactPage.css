@@ -25,7 +25,7 @@
   position: absolute;
   border-radius: 50%;
   background: var(--c-accent-blue);
-  opacity: 0.18;
+  opacity: 0.09;
   animation: contact-dot-drift ease-in-out infinite;
 }
 
@@ -198,7 +198,8 @@
   font-weight: 600;
   color: var(--c-text);
   margin-bottom: 8px;
-  word-break: break-all;
+  font-variant-numeric: lining-nums; /* Playfair defaults to old-style figures (the "1425" dip) */
+  overflow-wrap: break-word;
 }
 
 .contact-page-card-desc {
@@ -242,4 +243,19 @@
   .contact-page-card-value {
     font-size: 0.95rem;
   }
+}
+
+/* External-link cue on each card */
+.contact-page-card-label::after {
+  content: ' ↗';
+  opacity: 0;
+  display: inline-block;
+  translate: -4px 4px;
+  transition: opacity 0.25s ease, translate 0.3s var(--ease-out);
+}
+
+.contact-page-card:hover .contact-page-card-label::after,
+.contact-page-card:focus-visible .contact-page-card-label::after {
+  opacity: 1;
+  translate: 0 0;
 }

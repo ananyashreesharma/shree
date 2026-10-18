@@ -99,6 +99,7 @@
   overflow: hidden;
   border: 2px solid var(--c-text);
   border-radius: 140px;
+  background: #000000; /* no light seam where the rounded clip meets the image */
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.08);
 }
 
@@ -175,6 +176,10 @@
 
   .about-page-title {
     font-size: clamp(2rem, 10vw, 2.8rem);
+  }
+
+  .about-page-img-wrap {
+    width: min(300px, 86vw);
   }
 
   .about-page-hero-img {

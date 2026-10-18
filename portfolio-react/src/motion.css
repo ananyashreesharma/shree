@@ -1,0 +1,288 @@
+/*
+ * Motion layer — entrance choreography, idle life and hover delight for every page.
+ * Uses the individual `translate` / `scale` / `rotate` properties so it composes with
+ * the layout `transform`s already set in each page's stylesheet.
+ */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Shared keyframes ---------- */
+
+@keyframes m-rise {
+  from { opacity: 0; translate: 0 22px; filter: blur(4px); }
+  to   { opacity: 1; translate: 0 0;    filter: blur(0); }
+}
+
+@keyframes m-pop {
+  0%   { opacity: 0; scale: 0.4; }
+  70%  { opacity: 1; scale: 1.06; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes m-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes m-bob {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -7px; }
+}
+
+@keyframes m-wiggle {
+  0%, 100% { rotate: 0deg; }
+  25%      { rotate: -6deg; }
+  50%      { rotate: 5deg; }
+  75%      { rotate: -3deg; }
+}
+
+@keyframes m-drift {
+  from { background-position: 0 0; }
+  to   { background-position: 80px 138.56px; }
+}
+
+@keyframes m-shine {
+  from { translate: -120% 0; }
+  to   { translate: 220% 0; }
+}
+
+/* ---------- Route transition ---------- */
+
+.route-stage {
+  animation: m-fade 0.45s var(--ease-out) both;
+}
+
+/* ---------- Ambient background (all editorial pages) ---------- */
+
+.editorial-bg-hex-grid {
+  animation: m-drift 40s linear infinite;
+}
+
+/* ---------- Hero ---------- */
+
+.purrfolio-hero .letter-group {
+  opacity: 0;
+  animation: m-letter-in 0.7s var(--ease-spring) forwards;
+  animation-delay: calc(0.35s + var(--i, 0) * 0.08s);
+}
+
+@keyframes m-letter-in {
+  from { opacity: 0; translate: 0 -60px; rotate: -12deg; }
+  to   { opacity: 1; translate: 0 0;     rotate: 0deg; }
+}
+
+.purrfolio-hero .tiger-eye {
+  opacity: 0;
+  animation: m-fade 0.9s ease forwards;
+  animation-delay: 1.2s;
+}
+
+.purrfolio-hero .subtitle {
+  opacity: 0;
+  animation: m-subtitle-in 1s var(--ease-out) forwards;
+  animation-delay: 1.3s;
+}
+
+@keyframes m-subtitle-in {
+  from { opacity: 0; letter-spacing: 0; }
+  to   { opacity: 1; letter-spacing: 6px; }
+}
+
+.purrfolio-hero .enter-link {
+  opacity: 0;
+  animation: m-rise 0.8s var(--ease-out) 1.7s forwards, m-breathe 2.8s ease-in-out 2.6s infinite;
+}
+
+@keyframes m-breathe {
+  0%, 100% { text-shadow: 0 0 0 transparent; }
+  50%      { text-shadow: 0 0 14px rgba(252, 231, 243, 0.8); }
+}
+
+.purrfolio-hero .enter-link:hover {
+  letter-spacing: 0.5em;
+}
+
+.purrfolio-hero .enter-link {
+  transition: color 0.2s ease, border-color 0.2s ease, letter-spacing 0.4s var(--ease-out);
+}
+
+/* Leaving the hero: eyes shut, letters fall away */
+.purrfolio-hero.is-leaving .letter-group {
+  animation: m-letter-out 0.5s ease-in forwards;
+  animation-delay: calc(var(--i, 0) * 0.04s);
+}
+
+.purrfolio-hero.is-leaving .tiger-eye,
+.purrfolio-hero.is-leaving .subtitle,
+.purrfolio-hero.is-leaving .enter-link {
+  animation: m-fade 0.3s ease reverse forwards;
+}
+
+@keyframes m-letter-out {
+  from { opacity: 1; translate: 0 0; }
+  to   { opacity: 0; translate: 0 40px; rotate: 8deg; }
+}
+
+/* ---------- Hub ---------- */
+
+.editorial-stage .editorial-node {
+  animation: m-pop 0.7s var(--ease-spring) backwards;
+}
+
+.editorial-node-4 { animation-delay: 0.05s !important; }
+.editorial-node-2 { animation-delay: 0.25s !important; }
+.editorial-node-3 { animation-delay: 0.35s !important; }
+.editorial-node-5 { animation-delay: 0.45s !important; }
+.editorial-node-6 { animation-delay: 0.55s !important; }
+
+/* Idle float on the satellite cats, each on its own rhythm */
+.editorial-node:not(.editorial-node-4) .editorial-node-img {
+  animation: m-bob 4s ease-in-out infinite;
+}
+.editorial-node-3 .editorial-node-img { animation-duration: 4.6s; animation-delay: -1s; }
+.editorial-node-5 .editorial-node-img { animation-duration: 3.8s; animation-delay: -2s; }
+.editorial-node-6 .editorial-node-img { animation-duration: 4.3s; animation-delay: -3s; }
+
+.editorial-node:not(.editorial-node-4):hover .editorial-node-img {
+  animation: m-wiggle 0.6s ease-in-out;
+}
+
+/* Text rings spin up on hover */
+.editorial-node:hover .editorial-svg-text-ring {
+  animation-duration: 12s;
+}
+
+/* Cursor parallax — driven by --px / --py from the hub component.
+   Applied to the image scene only, so it moves inside the circle's clip. */
+.editorial-node:not(.editorial-node-4) :is(.editorial-cta-node-scene, .editorial-projects-node-scene) {
+  translate: calc(var(--px, 0) * 5px) calc(var(--py, 0) * 5px);
+  transition: translate 0.6s var(--ease-out);
+}
+
+/* Soft sheen sweeping across the center card */
+.editorial-node-4::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  pointer-events: none;
+  animation: m-shine 5s ease-in-out 1.5s infinite;
+}
+
+.editorial-node:active {
+  scale: 0.97;
+}
+
+/* ---------- Content pages: staggered entrance ---------- */
+
+/* Containers of .reveal cards skip this — the cards animate themselves */
+:is(.exp-main, .about-page-main, .contact-page-main, .blogs-page-main) > :not(:has(.reveal)),
+:is(.exp-top, .about-page-top, .contact-page-top, .blogs-page-top) {
+  animation: m-rise 0.75s var(--ease-out) both;
+}
+
+:is(.exp-main, .about-page-main, .contact-page-main, .blogs-page-main) > :nth-child(1) { animation-delay: 0.1s; }
+:is(.exp-main, .about-page-main, .contact-page-main, .blogs-page-main) > :nth-child(2) { animation-delay: 0.18s; }
+:is(.exp-main, .about-page-main, .contact-page-main, .blogs-page-main) > :nth-child(3) { animation-delay: 0.28s; }
+:is(.exp-main, .about-page-main, .contact-page-main, .blogs-page-main) > :nth-child(4) { animation-delay: 0.38s; }
+:is(.exp-main, .about-page-main, .contact-page-main, .blogs-page-main) > :nth-child(n + 5) { animation-delay: 0.48s; }
+
+/* Hero cat on each page pops and then floats */
+:is(.exp-cat-shell, .about-page-img-shell, .contact-page-img-shell) {
+  animation-name: m-pop !important;
+  animation-timing-function: var(--ease-spring) !important;
+}
+
+:is(.exp-hero-img, .about-page-hero-img, .contact-page-hero-img) {
+  animation: m-bob 4.5s ease-in-out 1s infinite;
+}
+
+/* Cards: scroll-reveal (class toggled by useReveal) + lift on hover */
+.reveal {
+  opacity: 0;
+  translate: 0 28px;
+  transition: opacity 0.55s var(--ease-out), translate 0.55s var(--ease-out);
+  transition-delay: calc(0.15s + var(--i, 0) * 0.07s);
+}
+
+.reveal:nth-child(2) { --i: 1; }
+.reveal:nth-child(3) { --i: 2; }
+.reveal:nth-child(4) { --i: 3; }
+.reveal:nth-child(5) { --i: 4; }
+.reveal:nth-child(n + 6) { --i: 5; }
+
+.reveal.is-visible {
+  opacity: 1;
+  translate: 0 0;
+}
+
+:is(.exp-exp-card, .contact-page-card, .blogs-page-card, .about-page-fact, .projects-app) {
+  transition: opacity 0.55s var(--ease-out), translate 0.55s var(--ease-out),
+    scale 0.35s var(--ease-out), box-shadow 0.35s ease, border-color 0.35s ease;
+  transition-delay: calc(0.1s + var(--i, 0) * 0.07s), calc(0.1s + var(--i, 0) * 0.07s), 0s, 0s, 0s;
+}
+
+:is(.exp-exp-card, .contact-page-card, .blogs-page-card, .about-page-fact, .projects-app).is-visible:hover {
+  translate: 0 -5px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.1);
+  transition-delay: 0s;
+}
+
+.exp-exp-bullets li {
+  transition: translate 0.3s var(--ease-out);
+}
+.exp-exp-bullets li:hover {
+  translate: 4px 0;
+}
+
+.exp-exp-tag {
+  display: inline-block;
+  transition: scale 0.25s var(--ease-spring), background-color 0.25s ease;
+}
+.exp-exp-tag:hover {
+  scale: 1.08;
+}
+
+.blogs-page-card-read {
+  display: inline-block;
+  transition: translate 0.3s var(--ease-out);
+}
+.blogs-page-card:hover .blogs-page-card-read {
+  translate: 6px 0;
+}
+
+/* Back / nav links: underline grows from the left */
+:is(.exp-back, .about-page-back, .about-page-nav, .contact-page-back, .contact-page-nav,
+    .blogs-page-back, .blogs-page-nav) {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s var(--ease-out), color 0.2s ease;
+}
+:is(.exp-back, .about-page-back, .about-page-nav, .contact-page-back, .contact-page-nav,
+    .blogs-page-back, .blogs-page-nav):hover {
+  background-size: 100% 1px;
+}
+
+.projects-cs-icon {
+  display: inline-block;
+  animation: m-wiggle 1.2s ease-in-out 0.8s infinite;
+  transform-origin: 50% 90%;
+}
+
+/* ---------- Respect reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .reveal { opacity: 1; translate: 0 0; }
+}

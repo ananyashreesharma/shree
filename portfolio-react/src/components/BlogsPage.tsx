@@ -58,7 +58,7 @@ export function BlogsPage() {
               href={blog.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="blogs-page-card"
+              className="blogs-page-card reveal"
               style={{ '--blog-accent': blog.accent } as React.CSSProperties}
             >
               <div className="blogs-page-card-tag">{blog.tag}</div>

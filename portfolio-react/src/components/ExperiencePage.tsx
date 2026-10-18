@@ -1,14 +1,36 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../routes';
 import expImg from '../assets/workk.jpg';
 import './ExperiencePage.css';
 
-const EXPERIENCES = [
+/** "Oct 2025 – Present · 1 yr 1 mo" — LinkedIn-style, counting both end months */
+function formatPeriod(start: Date, end?: Date) {
+  const fmt = (d: Date) => d.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+  const last = end ?? new Date();
+  const total = (last.getFullYear() - start.getFullYear()) * 12 + (last.getMonth() - start.getMonth()) + 1;
+  const yrs = Math.floor(total / 12);
+  const mos = total % 12;
+  const parts = [
+    yrs ? `${yrs} yr${yrs > 1 ? 's' : ''}` : '',
+    mos ? `${mos} mo${mos > 1 ? 's' : ''}` : '',
+  ].filter(Boolean);
+  return `${fmt(start)} – ${end ? fmt(end) : 'Present'} · ${parts.join(' ')}`;
+}
+
+const EXPERIENCES: {
+  role: string;
+  company: string;
+  start: Date;
+  end?: Date;
+  tags: string[];
+  bullets: string[];
+}[] = [
   {
     role: 'Open Source iOS Developer',
     company: 'Mozilla',
-    period: 'Oct 2025 – Present · 8 mos',
+    start: new Date(2025, 9),
+    end: new Date(2026, 2),
     tags: ['Swift', 'UIKit', 'iOS Development', 'Nimbus'],
     bullets: [
       'Built native SSL/certificate error pages for Firefox iOS end-to-end in Swift/UIKit, replacing the old web-based fallback.',
@@ -21,7 +43,8 @@ const EXPERIENCES = [
   {
     role: 'Software Engineer',
     company: 'Accenture',
-    period: 'Sep 2023 – May 2025 · 1 yr 9 mos',
+    start: new Date(2023, 8),
+    end: new Date(2025, 4),
     tags: ['SQL Server', 'React.js', 'Data Pipelines'],
     bullets: [
       'Set up automated data cleanup jobs (scheduled tasks, batch processing) so we weren\'t sitting on stale or redundant data and things stayed performant.',
@@ -34,61 +57,164 @@ const EXPERIENCES = [
   },
 ];
 
-function FloatingDots() {
-  const dots = Array.from({ length: 22 }, (_, i) => ({
-    id: i,
-    left: `${(i * 17 + 7) % 96}%`,
-    top: `${(i * 23 + 5) % 78}%`,
-    delay: `${(i * 0.35) % 4.2}s`,
-    duration: `${2.8 + (i % 5) * 0.45}s`,
-    size: 8 + (i % 4) * 5,
-  }));
+const CAT_LINES = [
+  'meow. that SSL bug? fixed it.',
+  'I review PRs between naps.',
+  'certificates? I prefer cat-tificates.',
+  'shipped to Firefox iOS 🦊',
+  '1 yr 9 mos of SQL. send treats.',
+  'pet me again, I dare you.',
+];
+
+const PREFERS_REDUCED_MOTION =
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** The hero cat: click for a bounce and a new speech bubble */
+function CatBuddy() {
+  const [line, setLine] = useState(0);
+  const [talking, setTalking] = useState(false);
+  const [bounce, setBounce] = useState(0);
+  const hideRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => () => clearTimeout(hideRef.current), []);
+
+  const poke = () => {
+    if (bounce > 0) setLine((l) => (l + 1) % CAT_LINES.length);
+    setBounce((b) => b + 1);
+    setTalking(true);
+    clearTimeout(hideRef.current);
+    hideRef.current = setTimeout(() => setTalking(false), 3200);
+  };
 
   return (
-    <div className="exp-dots" aria-hidden>
-      {dots.map((d) => (
-        <span
-          key={d.id}
-          className="exp-dot"
-          style={{
-            left: d.left,
-            top: d.top,
-            animationDelay: d.delay,
-            animationDuration: d.duration,
-            width: d.size,
-            height: d.size,
-          }}
-        />
-      ))}
+    <div className="exp-cat-shell">
+      <div className={`exp-bubble${talking ? ' is-visible' : ''}`} role="status" aria-live="polite">
+        {talking ? CAT_LINES[line] : ''}
+      </div>
+      <button
+        type="button"
+        className="exp-cat-wrap exp-img-wrap exp-cat-button"
+        onClick={poke}
+        aria-label="Pet the cat"
+      >
+        <img key={bounce} src={expImg} alt="" className={`exp-hero-img${bounce ? ' is-bouncing' : ''}`} />
+      </button>
+      <p className="exp-cat-hint">psst — click the cat</p>
     </div>
   );
 }
 
+const VISIBLE_BULLETS = 2;
+
+/** One role: tilts toward the cursor, extra bullets tuck away behind a toggle */
+function ExperienceCard({ exp }: { exp: (typeof EXPERIENCES)[number] }) {
+  const [open, setOpen] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const extra = exp.bullets.length - VISIBLE_BULLETS;
+
+  const onMove = (e: React.PointerEvent) => {
+    const el = cardRef.current;
+    if (!el || PREFERS_REDUCED_MOTION || e.pointerType !== 'mouse') return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 5}deg`);
+    el.style.setProperty('--rx', `${-((e.clientY - r.top) / r.height - 0.5) * 5}deg`);
+  };
+  const onLeave = () => {
+    cardRef.current?.style.setProperty('--rx', '0deg');
+    cardRef.current?.style.setProperty('--ry', '0deg');
+  };
+
+  return (
+    <div ref={cardRef} className="exp-exp-card reveal" onPointerMove={onMove} onPointerLeave={onLeave}>
+      <div className="exp-exp-header">
+        <div className="exp-exp-role">{exp.role}</div>
+        <div className="exp-exp-company">{exp.company}</div>
+        <div className="exp-exp-period">{formatPeriod(exp.start, exp.end)}</div>
+      </div>
+      <ul className="exp-exp-bullets">
+        {exp.bullets.slice(0, VISIBLE_BULLETS).map((b) => (
+          <li key={b}>{b}</li>
+        ))}
+      </ul>
+      {extra > 0 && (
+        <>
+          <div className={`exp-more${open ? ' is-open' : ''}`}>
+            <ul className="exp-exp-bullets exp-more-inner">
+              {exp.bullets.slice(VISIBLE_BULLETS).map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+          </div>
+          <button
+            type="button"
+            className="exp-more-toggle"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? 'Show less' : `Show ${extra} more`}
+            <span className="exp-more-chevron" aria-hidden>↓</span>
+          </button>
+        </>
+      )}
+      <div className="exp-exp-tags">
+        {exp.tags.map((t) => (
+          <span key={t} className="exp-exp-tag">{t}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Fills the timeline rail as the reader scrolls past it */
+function useRailProgress(ref: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const p = (window.innerHeight * 0.65 - r.top) / r.height;
+        el.style.setProperty('--progress', Math.min(1, Math.max(0, p)).toFixed(3));
+      });
+    };
+    update();
+    // The page root is its own scroll container, so listen in the capture phase
+    window.addEventListener('scroll', update, true);
+    window.addEventListener('resize', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', update, true);
+      window.removeEventListener('resize', update);
+    };
+  }, [ref]);
+}
+
 export function ExperiencePage() {
   document.title = 'Experience — Anannya';
+  const timelineRef = useRef<HTMLDivElement>(null);
+  useRailProgress(timelineRef);
   return (
     <div className="editorial-idle-root exp-page">
       <div className="editorial-bg-hex-grid" />
       <div className="editorial-bg-blur" />
-      <FloatingDots />
 
       <header className="exp-top">
         <Link to={ROUTES.editorial} className="exp-back">
           ← Editorial
         </Link>
         <span className="exp-badge">experience</span>
-        <span />
+        <Link to={ROUTES.blogs} className="exp-back">
+          Blogs →
+        </Link>
       </header>
 
       <main className="exp-main">
         <p className="exp-eyebrow">a few years of shipping things</p>
         <h1 className="exp-title">Experience</h1>
 
-        <div className="exp-cat-shell">
-          <div className="exp-cat-wrap exp-img-wrap">
-            <img src={expImg} alt="Experience" className="exp-hero-img" />
-          </div>
-        </div>
+        <CatBuddy />
 
         <p className="exp-lead">
           I've shipped open-source iOS features at Mozilla, built data infrastructure at Accenture,
@@ -96,27 +222,9 @@ export function ExperiencePage() {
           for real people in production.
         </p>
 
-        <div className="exp-timeline">
+        <div className="exp-timeline" ref={timelineRef}>
           {EXPERIENCES.map((exp) => (
-            <div key={exp.role + exp.company} className="exp-exp-card">
-              <div className="exp-exp-header">
-                <div>
-                  <div className="exp-exp-role">{exp.role}</div>
-                  <div className="exp-exp-company">{exp.company}</div>
-                  <div className="exp-exp-period">{exp.period}</div>
-                </div>
-              </div>
-              <ul className="exp-exp-bullets">
-                {exp.bullets.map((b, i) => (
-                  <li key={i}>{b}</li>
-                ))}
-              </ul>
-              <div className="exp-exp-tags">
-                {exp.tags.map((t) => (
-                  <span key={t} className="exp-exp-tag">{t}</span>
-                ))}
-              </div>
-            </div>
+            <ExperienceCard key={exp.role + exp.company} exp={exp} />
           ))}
         </div>
       </main>
