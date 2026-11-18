@@ -8,3 +8,8 @@ node_modules/
 portfolio-react/node_modules/
 portfolio-react/build/
 portfolio-react/.env*
+
+# Local Claude Code config (personal, not part of the site)
+.claude/settings.local.json
+.claude/launch.json
+.claude/hooks/
