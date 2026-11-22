@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../routes';
-import catTiles from '../assets/cat_tiles.png';
+import catSprite from '../assets/cat_sprite.png';
 import contactImg from '../assets/getintouch.jpg';
 import expImg from '../assets/workk.jpg';
 import projectsImg from '../assets/indieprojectss.jpg';
@@ -9,88 +9,148 @@ import helloImg from '../assets/hellocat.jpg';
 import blogImg from '../assets/blogcat.jpg';
 import './EditorialIdleGame.css';
 
-const CAT_H = 120;
-const WALK_SPEED = 130;
+/*
+ * Walking cat. The sprite sheet (cat_sprite.png) has two columns of 400x210 cells, every
+ * frame standing on the same ground line: column 0 is a 12-frame walk cycle, column 1 turns
+ * and sits down in 6 frames. The walk frame is chosen from the distance travelled, so the
+ * feet stay planted at any speed instead of sliding.
+ */
+const CELL_W = 400;
+const CELL_H = 210;
+const STRIDE = 24.5;        // ground the walk cycle covers per frame, in sprite pixels
+const WALK_SPEED = 160;     // screen px/s at desktop scale
+const SIT_FPS = 9;
+const REST_X = 24;
+
+function catScale() {
+  return window.innerWidth < 640 ? 0.4 : 0.6;
+}
 
 function WalkingCat() {
   const moverRef = useRef<HTMLDivElement>(null);
-  const catRef   = useRef<HTMLDivElement>(null);
+  const catRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const mover = moverRef.current;
-    const cat   = catRef.current;
+    const cat = catRef.current;
     if (!mover || !cat) return;
 
-    let cx = window.innerWidth + 50;
-    const y = window.innerHeight - CAT_H;
-    let interactive = false;
-    let purring     = false;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let s = catScale();
+    let mode: 'enter' | 'sit' | 'idle' = reduceMotion ? 'idle' : 'enter';
+    let x = reduceMotion ? REST_X : window.innerWidth + 40;
+    let dist = 0;
+    let sitT = 0;
+    let last = performance.now();
+    let raf = 0;
+    const hearts: HTMLElement[] = [];
 
-    const freeze = () => {
-      cat.style.animation          = 'none';
-      cat.style.backgroundPosition = '-240px -600px';
-      cat.style.cursor             = 'pointer';
-      interactive = true;
+    const size = () => {
+      cat.style.width = `${CELL_W * s}px`;
+      cat.style.height = `${CELL_H * s}px`;
+      cat.style.backgroundSize = `${CELL_W * 2 * s}px ${CELL_H * 12 * s}px`;
     };
+    const frame = (col: number, row: number) => {
+      cat.style.backgroundPosition = `${-col * CELL_W * s}px ${-row * CELL_H * s}px`;
+    };
+    const place = () => {
+      mover.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+    };
+
+    size();
+    if (mode === 'idle') {
+      frame(1, 5);
+      cat.classList.add('is-idle');
+    } else {
+      frame(0, 0);
+    }
+    place();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.25, (now - last) / 1000); // tolerate slow frames, skip long pauses
+      last = now;
+      if (mode === 'enter') {
+        const left = x - REST_X;
+        // ease into the stop over the last ~60px so the steps slow down too
+        const v = WALK_SPEED * (s / 0.6) * Math.min(1, 0.25 + left / (90 * s / 0.6));
+        const step = Math.min(left, v * dt);
+        x -= step;
+        dist += step;
+        frame(0, Math.floor(dist / (STRIDE * s)) % 12);
+        place();
+        if (left - step <= 0.5) {
+          x = REST_X;
+          place();
+          mode = 'sit';
+          sitT = 0;
+        }
+      } else if (mode === 'sit') {
+        sitT += dt;
+        const f = Math.min(5, Math.floor(sitT * SIT_FPS));
+        frame(1, f);
+        if (f === 5) {
+          mode = 'idle';
+          cat.classList.add('is-idle');
+        }
+      }
+      if (mode !== 'idle') raf = requestAnimationFrame(tick);
+    };
+    if (mode !== 'idle') raf = requestAnimationFrame(tick);
 
     const purr = () => {
-      if (purring) return;
-      purring = true; interactive = false;
-      cat.style.backgroundPosition = '';
-      cat.style.animation = 'editorial-cat-pose 0.35s steps(6) 3';
-      setTimeout(() => { freeze(); purring = false; }, 1100);
+      if (mode !== 'idle') return;
+      cat.classList.remove('is-purring');
+      void cat.offsetWidth; // restart the squish animation
+      cat.classList.add('is-purring');
+      if (hearts.length >= 6) return;
+      const h = document.createElement('span');
+      h.className = 'editorial-cat-heart';
+      h.textContent = Math.random() < 0.5 ? '♥' : '♡';
+      h.style.left = `${(18 + Math.random() * 22) * (s / 0.6)}px`;
+      h.style.setProperty('--drift', `${Math.round(Math.random() * 36 - 18)}px`);
+      h.style.fontSize = `${Math.round((18 + Math.random() * 10) * (s / 0.6))}px`;
+      mover.appendChild(h);
+      hearts.push(h);
+      h.addEventListener('animationend', () => {
+        h.remove();
+        hearts.splice(hearts.indexOf(h), 1);
+      });
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        purr();
+      }
+    };
+    const onResize = () => {
+      s = catScale();
+      size();
+      if (mode === 'idle') frame(1, 5);
     };
 
-    const walkAway = () => {
-      interactive = false;
-      cat.style.cursor = '';
-      cat.style.backgroundPosition = '';
-      cat.className = 'editorial-walking-cat editorial-cat-walk editorial-cat-right';
-      const targetX = window.innerWidth + 50;
-      const dur = ((targetX - cx) / WALK_SPEED) * 1000;
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        mover.style.transition = `transform ${dur}ms linear`;
-        mover.style.transform  = `translate(${targetX}px,${y}px)`;
-        cx = targetX;
-      }));
+    cat.addEventListener('click', purr);
+    cat.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      cat.removeEventListener('click', purr);
+      cat.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+      hearts.forEach((h) => h.remove());
     };
-
-    const onClick = (e: MouseEvent) => {
-      if (!interactive) return;
-      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      const relX = e.clientX - rect.left;
-      if (relX > rect.width * 0.75) walkAway();
-      else purr();
-    };
-
-    cat.addEventListener('click', onClick);
-
-    const startX = window.innerWidth + 50;
-    const dur = ((startX - 20) / WALK_SPEED) * 1000;
-
-    mover.style.transition = 'none';
-    mover.style.transform  = `translate(${startX}px,${y}px)`;
-    cat.className = 'editorial-walking-cat editorial-cat-walk';
-
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      mover.style.transition = `transform ${dur}ms linear`;
-      mover.style.transform  = `translate(20px,${y}px)`;
-      cx = 20;
-      setTimeout(() => {
-        cat.className = 'editorial-walking-cat editorial-cat-sit';
-        setTimeout(freeze, 1000);
-      }, dur);
-    }));
-
-    return () => { cat.removeEventListener('click', onClick); };
   }, []);
 
   return (
-    <div ref={moverRef} className="editorial-walking-cat-mover"
-         style={{ transform: 'translate(2000px,2000px)' }}>
-      <div ref={catRef}
-           className="editorial-walking-cat editorial-cat-walk"
-           style={{ backgroundImage: `url(${catTiles})` }} />
+    <div ref={moverRef} className="editorial-walking-cat-mover">
+      <div
+        ref={catRef}
+        className="editorial-walking-cat"
+        style={{ backgroundImage: `url(${catSprite})` }}
+        role="button"
+        tabIndex={0}
+        aria-label="Pet the cat"
+        title="pet me"
+      />
     </div>
   );
 }

@@ -782,46 +782,74 @@
   }
 }
 
-/* ── Walking cat (JS-driven position, CSS sprite) ── */
+/* ── Walking cat: JS sets position and sprite frame (see WalkingCat) ── */
 .editorial-walking-cat-mover {
   position: fixed;
-  top: 0;
   left: 0;
+  bottom: 0;
   pointer-events: none;
   z-index: 20;
   will-change: transform;
+  transform: translate3d(110vw, 0, 0);
 }
 
 .editorial-walking-cat {
-  width: 240px;
-  height: 120px;
-  background-size: 960px auto; /* 60 % of the 1600 px sprite sheet */
   background-repeat: no-repeat;
-  background-position: 0 0;
-  pointer-events: auto; /* mover is none; cat itself is clickable */
+  pointer-events: auto; /* mover is none; the cat itself is clickable */
+  cursor: pointer;
+  transform-origin: 30% 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.editorial-cat-walk {
-  animation: editorial-cat-stride 0.8s steps(12) infinite;
+.editorial-walking-cat:focus-visible {
+  outline: 2px dashed var(--c-accent-gold, #c9a227);
+  outline-offset: 4px;
+  border-radius: 12px;
 }
 
-.editorial-cat-sit {
-  animation: editorial-cat-pose 1s steps(6) infinite;
+/* sitting: a slow, gentle breath */
+.editorial-walking-cat.is-idle {
+  animation: editorial-cat-breathe 3.2s ease-in-out infinite;
 }
 
-/* flip horizontally when walking right */
-.editorial-cat-right {
-  transform: scaleX(-1);
+/* petted: a happy squish, then back to breathing */
+.editorial-walking-cat.is-idle.is-purring {
+  animation: editorial-cat-squish 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    editorial-cat-breathe 3.2s ease-in-out 0.55s infinite;
 }
 
-@keyframes editorial-cat-stride {
-  from { background-position: 0 0; }
-  to   { background-position: 0 -1435px; } /* 2391 × 0.6 */
+@keyframes editorial-cat-breathe {
+  0%, 100% { scale: 1 1; }
+  50%      { scale: 1.012 1.028; }
 }
 
-@keyframes editorial-cat-pose {
-  from { background-position: -240px 0; }  /* column 2 of sprite */
-  to   { background-position: -240px -720px; } /* 1200 × 0.6 */
+@keyframes editorial-cat-squish {
+  0%   { scale: 1 1; }
+  30%  { scale: 1.08 0.9; }
+  60%  { scale: 0.96 1.06; }
+  100% { scale: 1 1; }
+}
+
+.editorial-cat-heart {
+  position: absolute;
+  bottom: 70%;
+  color: #e0607e;
+  line-height: 1;
+  pointer-events: none;
+  animation: editorial-cat-heart-float 1.3s ease-out forwards;
+}
+
+@keyframes editorial-cat-heart-float {
+  0%   { opacity: 0; translate: 0 10px; scale: 0.4; }
+  20%  { opacity: 1; scale: 1.1; }
+  100% { opacity: 0; translate: var(--drift, 0px) -80px; scale: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-walking-cat.is-idle,
+  .editorial-walking-cat.is-idle.is-purring {
+    animation: none;
+  }
 }
 
 /*
@@ -1049,16 +1077,7 @@
     padding: 22% 14% 10% !important;
   }
 
-  /* Scale cat down so it fits a narrow screen */
-  .editorial-walking-cat {
-    transform: scale(0.65);
-    transform-origin: bottom left;
-  }
-
-  .editorial-cat-right {
-    transform: scale(0.65) scaleX(-1);
-    transform-origin: bottom right;
-  }
+  /* (the walking cat scales itself down on narrow screens, see WalkingCat) */
 
   /* Hatching is too heavy on small screens */
   .editorial-hatching {
