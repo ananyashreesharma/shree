@@ -57,27 +57,29 @@ const EXPERIENCES: {
   },
 ];
 
+const CERT_TRANSCRIPT = 'https://learn.microsoft.com/en-us/users/anannyashreesharma-1980/transcript/7ok3t02zky01zev';
+
 const CERTIFICATIONS = [
   {
     code: 'SC-900',
     name: 'Microsoft Security, Compliance, and Identity Fundamentals',
     date: 'Dec 2023',
     note: 'The security side of the certificate error pages I built for Firefox iOS.',
-    url: 'https://learn.microsoft.com/en-us/credentials/certifications/security-compliance-and-identity-fundamentals/',
+    url: CERT_TRANSCRIPT,
   },
   {
     code: 'AI-900',
     name: 'Microsoft Azure AI Fundamentals',
     date: 'Jan 2024',
     note: 'Groundwork for building AI features into apps.',
-    url: 'https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/',
+    url: CERT_TRANSCRIPT,
   },
   {
     code: 'AZ-900',
     name: 'Microsoft Azure Fundamentals',
     date: 'Jan 2024',
     note: 'Cloud basics from my Accenture years.',
-    url: 'https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/',
+    url: CERT_TRANSCRIPT,
   },
 ];
 
@@ -257,7 +259,13 @@ export function ExperiencePage() {
           <ul className="exp-certs-list">
             {CERTIFICATIONS.map((c) => (
               <li key={c.code} className="exp-cert reveal">
-                <a className="exp-cert-code" href={c.url} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="exp-cert-code"
+                  href={c.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Verify ${c.code} on Microsoft Learn`}
+                >
                   {c.code}
                 </a>
                 <div className="exp-cert-body">
@@ -268,6 +276,9 @@ export function ExperiencePage() {
               </li>
             ))}
           </ul>
+          <a className="exp-certs-verify" href={CERT_TRANSCRIPT} target="_blank" rel="noopener noreferrer">
+            Verify on Microsoft Learn →
+          </a>
         </section>
       </main>
     </div>

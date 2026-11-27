@@ -667,6 +667,21 @@
   white-space: nowrap;
 }
 
+.exp-certs-verify {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--c-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.exp-certs-verify:hover {
+  color: var(--c-accent-gold);
+}
+
 @media (max-width: 520px) {
   .exp-cert {
     grid-template-columns: auto 1fr;
