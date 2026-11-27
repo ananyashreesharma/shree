@@ -57,6 +57,30 @@ const EXPERIENCES: {
   },
 ];
 
+const CERTIFICATIONS = [
+  {
+    code: 'SC-900',
+    name: 'Microsoft Security, Compliance, and Identity Fundamentals',
+    date: 'Dec 2023',
+    note: 'The security side of the certificate error pages I built for Firefox iOS.',
+    url: 'https://learn.microsoft.com/en-us/credentials/certifications/security-compliance-and-identity-fundamentals/',
+  },
+  {
+    code: 'AI-900',
+    name: 'Microsoft Azure AI Fundamentals',
+    date: 'Jan 2024',
+    note: 'Groundwork for building AI features into apps.',
+    url: 'https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/',
+  },
+  {
+    code: 'AZ-900',
+    name: 'Microsoft Azure Fundamentals',
+    date: 'Jan 2024',
+    note: 'Cloud basics from my Accenture years.',
+    url: 'https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/',
+  },
+];
+
 const CAT_LINES = [
   'meow. that SSL bug? fixed it.',
   'I review PRs between naps.',
@@ -227,6 +251,24 @@ export function ExperiencePage() {
             <ExperienceCard key={exp.role + exp.company} exp={exp} />
           ))}
         </div>
+
+        <section className="exp-certs" aria-labelledby="exp-certs-title">
+          <h2 id="exp-certs-title" className="exp-certs-title">Certifications</h2>
+          <ul className="exp-certs-list">
+            {CERTIFICATIONS.map((c) => (
+              <li key={c.code} className="exp-cert reveal">
+                <a className="exp-cert-code" href={c.url} target="_blank" rel="noopener noreferrer">
+                  {c.code}
+                </a>
+                <div className="exp-cert-body">
+                  <div className="exp-cert-name">{c.name}</div>
+                  <div className="exp-cert-note">{c.note}</div>
+                </div>
+                <div className="exp-cert-date">{c.date}</div>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
     </div>
   );

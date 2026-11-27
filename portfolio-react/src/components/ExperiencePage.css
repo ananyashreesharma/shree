@@ -589,3 +589,90 @@
 .exp-more-toggle {
   margin-top: 10px;
 }
+
+/* ---------- certifications: small, below the work history ---------- */
+.exp-certs {
+  margin-top: 48px;
+  text-align: left;
+}
+
+.exp-certs-title {
+  margin: 0 0 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-text-light);
+}
+
+.exp-certs-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exp-cert {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid var(--c-line-dark);
+  border-radius: 14px;
+}
+
+.exp-cert-code {
+  min-width: 64px;
+  padding: 6px 10px;
+  border: 1px solid var(--c-text);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: var(--c-text);
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.exp-cert-code:hover {
+  background: var(--c-text);
+  color: #ffffff;
+}
+
+.exp-cert-code:focus-visible {
+  outline: 2px solid var(--c-accent-gold);
+  outline-offset: 3px;
+}
+
+.exp-cert-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.exp-cert-note {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--c-text-light);
+}
+
+.exp-cert-date {
+  font-size: 12px;
+  color: var(--c-text-light);
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .exp-cert {
+    grid-template-columns: auto 1fr;
+  }
+
+  .exp-cert-date {
+    grid-column: 2;
+  }
+}
