@@ -4,6 +4,8 @@ import { ROUTES } from '../routes';
 import projectsImg from '../assets/indieprojectss.jpg';
 import './ExperiencePage.css';
 import './ProjectsPage.css';
+import './KnotDemo.css';
+import { KnotDemo } from './KnotDemo';
 
 type App = {
   name: string;
@@ -190,6 +192,20 @@ export function ProjectsPage() {
             </article>
           ))}
         </div>
+
+        <section className="kd-section reveal" aria-labelledby="kd-title">
+          <div className="projects-app-tag">Inside Knot</div>
+          <h2 className="kd-title" id="kd-title">
+            Tie a knot
+          </h2>
+          <p className="kd-sub">
+            This is the knot animation from Knot, rebuilt for the web with the app&rsquo;s real timings. The new day
+            grows in, the loose ends pull together, the loop wraps, and the knot cinches tight on a spring with one
+            heavy tap. Try it, slow it down, or drag through it frame by frame.
+          </p>
+          <KnotDemo />
+          <p className="exp-cat-hint">psst, cats love string. try slow motion.</p>
+        </section>
       </main>
     </div>
   );
